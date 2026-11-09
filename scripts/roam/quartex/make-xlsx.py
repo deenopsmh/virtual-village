@@ -1,6 +1,11 @@
 """Make the AM Quartex batch spreadsheet as a formatted .xlsx (upload it to Drive; it opens as a Google Sheet).
 
-  python scripts/roam/quartex/make-xlsx.py 2      -> data/am-quartex/vv-am-quartex-batch-02.xlsx
+  python scripts/roam/quartex/make-xlsx.py 2      -> data/am-quartex/vv-am-quartex-photos.xlsx
+
+Import it into the Roam Google Sheet with File -> Import -> Upload -> "Insert new sheet(s)": it adds the
+"AM Quartex photos" tab (Charlie fills IDs there) and the "How to use" tab. The Roam tab's
+"AM Quartex ID" column looks each row up in "Roam row IDs" (column N), so IDs reach the site
+without any import step.
 
 Rows: every Roam photo. Photos already on AM Quartex are green with ID + IIIF manifest filled in;
 photos still to upload come from the batch CSV (npm run quartex:export) with ID + IIIF manifest
@@ -15,7 +20,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')
 batch = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 name = f'vv-am-quartex-batch-{batch:02d}'
 todo_csv = os.path.join(ROOT, 'data', 'am-quartex', name + '.csv')
-out = os.path.join(ROOT, 'data', 'am-quartex', name + '.xlsx')
+out = os.path.join(ROOT, 'data', 'am-quartex', 'vv-am-quartex-photos.xlsx')
 
 COLUMNS = ['File', 'ID', 'Label', 'Description', 'Page', 'Parent', 'Era', 'Focus Point', 'Source Object',
            'Source URL', 'Language', 'IIIF manifest', 'Note', 'Roam row IDs']
@@ -59,8 +64,12 @@ for r in content:
         }
     done[iiif]['Roam row IDs'].append(f"{r['ID']}|{r['Era']}")
 for d in done.values():
-    d['Roam row IDs'] = ' ; '.join(d['Roam row IDs'])
+    d['Roam row IDs'] = '; ' + ' ; '.join(d['Roam row IDs']) + ' ;'
 
+# lookup key: "; ID|Era ; ID|Era ;" so the Roam tab can match one row exactly with "*; ID|Era ;*"
+for t in todo:
+    keys = [k.strip() for k in t['Roam row IDs'].split(';') if k.strip()]
+    t['Roam row IDs'] = '; ' + ' ; '.join(keys) + ' ;'
 rows = [dict(d, _done=True) for d in done.values()] + [dict(t, _done=False) for t in todo]
 # already-uploaded (green) rows first, then the photos to upload; within each group 2020 before 2000,
 # then by file name
@@ -76,7 +85,7 @@ border = Border(bottom=thin)
 
 wb = Workbook()
 ws = wb.active
-ws.title = 'Photos'
+ws.title = 'AM Quartex photos'   # the Roam tab's lookup formula refers to this name
 ws.append(COLUMNS)
 for c, col in enumerate(COLUMNS, 1):
     cell = ws.cell(row=1, column=c)
@@ -111,30 +120,32 @@ ws.auto_filter.ref = ws.dimensions
 # ---- legend ----
 lg = wb.create_sheet('How to use')
 lines = [
-    ('How to use this sheet', None),
-    ('', None),
-    ('Green rows', green, 'Already on AM Quartex. ID and IIIF manifest are filled in; nothing to do.'),
-    ('Yellow cells', yellow, 'Charlie: upload the photo from its Source URL, then paste its ID (or IIIF manifest link) here.'),
-    ('Bold headers', None, 'Label, Description, Focus Point: text Peter can change.'),
+    ('How this spreadsheet works', None, None),
+    ('', None, None),
+    ('roam-content tab', None, 'What the website shows in Roam: one row per view. Peter: edit Label and Description here (bold headers). Changes appear on the site at its next build.'),
+    ('AM Quartex photos tab', None, 'One row per photo. Charlie: upload each photo and fill in its ID (or IIIF manifest). The website picks the ID up automatically for every view that uses the photo.'),
+    ('', None, None),
+    ('Green rows', green, 'Already on AM Quartex. Nothing to do.'),
+    ('Yellow cells', yellow, 'Charlie: paste the AM Quartex ID (or the IIIF manifest link) here.'),
     ('Note column', None, '"Photo missing; skip for now" = Hasib is checking with Peter. Skip these lines.'),
-    ('Roam row IDs', None, 'Please leave as is: it is how the IDs are matched back to the website.'),
-    ('', None),
+    ('Roam row IDs', None, 'Please leave as is: it connects each photo to its views on the website.'),
+    ('AM Quartex ID column', None, "In roam-content: filled automatically from this tab. Please don't type in it."),
+    ('', None, None),
     ('Example (a green row)', None, 'ID = 5c90b035-db9d-4ea3-a0aa-a012cc49a9d3 · IIIF manifest = ' + MANIFEST.format('5c90b035-db9d-4ea3-a0aa-a012cc49a9d3')),
-    ('', None),
-    ('Counts', None, f'{len(done)} photos already on AM Quartex · {len(todo)} to upload in this batch'),
+    ('', None, None),
+    ('Counts', None, f'{len(done)} photos already on AM Quartex · {len(todo)} still to upload'),
 ]
-for i, line in enumerate(lines, 1):
-    title, fill, *text = line + (None,) if len(line) == 2 else line
+for i, (title, fill, text) in enumerate(lines, 1):
     a = lg.cell(row=i, column=1, value=title)
     a.font = Font(name=FONT, bold=True, size=12 if i == 1 else 10)
     if fill is not None:
         a.fill = fill
-    if text and text[0]:
-        b = lg.cell(row=i, column=2, value=text[0])
+    if text:
+        b = lg.cell(row=i, column=2, value=text)
         b.font = Font(name=FONT, size=10)
         b.alignment = Alignment(wrap_text=True, vertical='top')
 lg.column_dimensions['A'].width = 24
 lg.column_dimensions['B'].width = 100
 
 wb.save(out)
-print(f'{name}.xlsx: {len(done)} already on AM Quartex (green) + {len(todo)} to upload = {len(rows)} rows -> {os.path.relpath(out, ROOT)}')
+print(f'vv-am-quartex-photos.xlsx: {len(done)} already on AM Quartex (green) + {len(todo)} to upload = {len(rows)} rows -> {os.path.relpath(out, ROOT)}')

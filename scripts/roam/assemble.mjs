@@ -2,9 +2,16 @@
 // Returns { data, errors, warnings } — callers decide whether errors are fatal.
 import { TYPES, ERAS, parsePoint } from "./schema.mjs";
 
+// Charlie's AM Quartex IDs arrive through a lookup column in the Sheet ("AM Quartex ID"),
+// filled from the "AM Quartex photos" tab. It may hold an ID or a manifest link.
+export const AUTO_IIIF_COLUMN = "AM Quartex ID";
+const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+const iiifOf = (row) => row["Image IIIF ID"] || ((row[AUTO_IIIF_COLUMN] || "").match(UUID) || [])[0] || "";
+
 function imageFrom(row) {
   const src = {};
-  if (row["Image IIIF ID"]) src.iiif = row["Image IIIF ID"];
+  const iiif = iiifOf(row);
+  if (iiif) src.iiif = iiif;
   if (row["Image Drive ID"]) src.drive = row["Image Drive ID"];
   if (row["Image Local"]) src.local = row["Image Local"];
   if (!Object.keys(src).length) return [];

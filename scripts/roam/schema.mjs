@@ -19,6 +19,8 @@ export const COLUMNS = [
   "Hotspot",       // "top, left" in % — clickable marker on the parent image
   "Notes",         // free text, ignored by the site
 ];
+// In the Google Sheet only, after these: "AM Quartex ID", a formula column that looks up each
+// row's photo in the "AM Quartex photos" tab (see scripts/roam/quartex/). Read by assemble.mjs.
 
 export const TYPES = ["path", "street-view", "side-view"];
 export const ERAS = ["2000s", "2020s"];
