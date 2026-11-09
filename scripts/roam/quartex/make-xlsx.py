@@ -1,6 +1,6 @@
 """Make the AM Quartex batch spreadsheet as a formatted .xlsx (upload it to Drive; it opens as a Google Sheet).
 
-  python scripts/roam/quartex/make-xlsx.py 2      -> data/am-quartex/vv-am-quartex-photos.xlsx
+  python scripts/roam/quartex/make-xlsx.py 2      -> data/am-quartex/vv-am-quartex-batch-02.xlsx
 
 Import it into the Roam Google Sheet with File -> Import -> Upload -> "Insert new sheet(s)": it adds the
 "AM Quartex photos" tab (Charlie fills IDs there) and the "How to use" tab. The Roam tab's
@@ -20,7 +20,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..')
 batch = int(sys.argv[1]) if len(sys.argv) > 1 else 2
 name = f'vv-am-quartex-batch-{batch:02d}'
 todo_csv = os.path.join(ROOT, 'data', 'am-quartex', name + '.csv')
-out = os.path.join(ROOT, 'data', 'am-quartex', 'vv-am-quartex-photos.xlsx')
+out = os.path.join(ROOT, 'data', 'am-quartex', name + '.xlsx')
 
 COLUMNS = ['File', 'ID', 'Label', 'Description', 'Page', 'Parent', 'Era', 'Focus Point', 'Source Object',
            'Source URL', 'Language', 'IIIF manifest', 'Note', 'Roam row IDs']
@@ -148,4 +148,4 @@ lg.column_dimensions['A'].width = 24
 lg.column_dimensions['B'].width = 100
 
 wb.save(out)
-print(f'vv-am-quartex-photos.xlsx: {len(done)} already on AM Quartex (green) + {len(todo)} to upload = {len(rows)} rows -> {os.path.relpath(out, ROOT)}')
+print(f'{name}.xlsx: {len(done)} already on AM Quartex (green) + {len(todo)} to upload = {len(rows)} rows -> {os.path.relpath(out, ROOT)}')
