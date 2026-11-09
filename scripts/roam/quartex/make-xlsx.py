@@ -120,16 +120,14 @@ ws.auto_filter.ref = ws.dimensions
 # ---- legend ----
 lg = wb.create_sheet('How to use')
 lines = [
-    ('How this spreadsheet works', None, None),
+    ('How to use this sheet', None, None),
     ('', None, None),
-    ('roam-content tab', None, 'What the website shows in Roam: one row per view. Peter: edit Label and Description here (bold headers). Changes appear on the site at its next build.'),
-    ('AM Quartex photos tab', None, 'One row per photo. Charlie: upload each photo and fill in its ID (or IIIF manifest). The website picks the ID up automatically for every view that uses the photo.'),
-    ('', None, None),
+    ('What it is', None, 'Every photo on the Roam part of the website, one row per photo, for uploading to AM Quartex.'),
     ('Green rows', green, 'Already on AM Quartex. Nothing to do.'),
-    ('Yellow cells', yellow, 'Charlie: paste the AM Quartex ID (or the IIIF manifest link) here.'),
+    ('Yellow cells', yellow, 'Charlie: upload the photo from its Source URL, then paste its AM Quartex ID (or IIIF manifest link) here.'),
+    ('Bold headers', None, 'Label, Description, Focus Point: the text that goes with each photo on AM Quartex. Peter can change it here.'),
     ('Note column', None, '"Photo missing; skip for now" = Hasib is checking with Peter. Skip these lines.'),
     ('Roam row IDs', None, 'Please leave as is: it connects each photo to its views on the website.'),
-    ('AM Quartex ID column', None, "In roam-content: filled automatically from this tab. Please don't type in it."),
     ('', None, None),
     ('Example (a green row)', None, 'ID = 5c90b035-db9d-4ea3-a0aa-a012cc49a9d3 · IIIF manifest = ' + MANIFEST.format('5c90b035-db9d-4ea3-a0aa-a012cc49a9d3')),
     ('', None, None),
