@@ -48,8 +48,11 @@ export default function TimeWarp({ era, otherEra, canWarp, warpFrom, preview, on
     return undefined;
   }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // No twin here, but a level up has one: says "unavailable here", offers that level on hover
+  const canFallback = !canWarp && Boolean(warpFrom);
+
   const startWarp = () => {
-    if (!canWarp || phase !== 'idle') return;
+    if ((!canWarp && !canFallback) || phase !== 'idle') return;
     onHintDismiss?.();
     if (!preview?.src || prefersReducedMotion()) {
       onWarp();
@@ -88,7 +91,9 @@ export default function TimeWarp({ era, otherEra, canWarp, warpFrom, preview, on
   const goingBack = ERA_ORDER.indexOf(otherEra) < ERA_ORDER.indexOf(era);
   const label = canWarp
     ? `Time warp to the ${otherEra}${preview?.label ? `: ${preview.label}` : ''}`
-    : `Time warp not available: no ${otherEra} view of this place${warpFrom ? `. Return to ${warpFrom} to time warp` : ''}`;
+    : canFallback
+      ? `Time warp unavailable here. Time warp to the ${otherEra} from ${warpFrom.label}`
+      : `Time warp not available: no ${otherEra} view of this place`;
 
   return (
     <>
@@ -98,11 +103,11 @@ export default function TimeWarp({ era, otherEra, canWarp, warpFrom, preview, on
       >
         <button
           type="button"
-          className={styles.portalButton}
+          className={`${styles.portalButton} ${canFallback ? styles.fallback : ''}`}
           onClick={startWarp}
-          disabled={!canWarp || phase !== 'idle'}
+          disabled={(!canWarp && !canFallback) || phase !== 'idle'}
           aria-label={label}
-          title={canWarp ? undefined : `No ${otherEra} view of this place${warpFrom ? ` — return to ${warpFrom} to time warp` : ''}`}
+          title={canWarp || canFallback ? undefined : `No ${otherEra} view of this place`}
         >
           {canWarp && <span className={styles.ripple} aria-hidden="true" />}
           {canWarp && <span className={`${styles.ripple} ${styles.rippleLate}`} aria-hidden="true" />}
@@ -117,9 +122,8 @@ export default function TimeWarp({ era, otherEra, canWarp, warpFrom, preview, on
           <span className={styles.eraTag} aria-hidden="true">
             <span className={styles.tagKicker}>Time warp</span>
             {/* Peter (Nov 26): say plainly when this view has no twin in the other era */}
-            {canWarp ? `to the ${otherEra}` : `not available here`}
-            {/* ...and where it is: the nearest level up with a view in the other era */}
-            {!canWarp && warpFrom && <span className={styles.warpFrom}>Return to {warpFrom}</span>}
+            {canWarp && `to the ${otherEra}`}
+            {!canWarp && <span className={styles.unavailable}>unavailable here</span>}
           </span>
         </button>
 
@@ -131,14 +135,17 @@ export default function TimeWarp({ era, otherEra, canWarp, warpFrom, preview, on
         )}
 
         {/* Peek: a larger look at this spot in the other era, only while hovering */}
-        {canWarp && preview?.src && (
+        {/* No twin here: the same peek shows the nearest level up, so the tag never changes size */}
+        {(canWarp || canFallback) && preview?.src && (
           <span className={styles.peek} aria-hidden="true">
             <span className={styles.peekWindow}>
               <ResponsiveImage src={preview.src} alt="" className={styles.peekImage} sizes="240px" />
             </span>
             <span className={styles.peekCaption}>
-              <span className={styles.peekEras}>Time warp · {era} → {otherEra}</span>
-              See this spot in the {otherEra}
+              <span className={styles.peekEras}>
+                {canWarp ? `Time warp · ${era} → ${otherEra}` : `Not in the ${otherEra} here`}
+              </span>
+              {canWarp ? `See this spot in the ${otherEra}` : `Time warp from ${warpFrom.label}`}
             </span>
           </span>
         )}

@@ -95,25 +95,24 @@ export default function Roam() {
     for (const id of breadcrumbIds) entity = entity?.activities?.[id];
     return Boolean(entity?.eras?.[otherEra]?.images?.length);
   }, [currentNode, otherEra, breadcrumbKey]); // eslint-disable-line react-hooks/exhaustive-deps
-  // No twin here: name the nearest level up that does have the other era, so people know
-  // where to go to time warp (the button stays off, per Peter's Nov 24 rule).
+  // No twin here: the nearest level up that does have the other era. The button reads
+  // "unavailable here" and only offers this on hover, so Peter's Nov 24 rule still reads true.
   const timeWarpFrom = useMemo(() => {
     if (canTimeWarp || !currentNode) return null;
-    const levels = [{ entity: currentNode, label: currentNode.label }];
+    const levels = [{ entity: currentNode, label: currentNode.label, ids: [] }];
     let entity = currentNode;
-    for (const id of breadcrumbIds) {
+    breadcrumbIds.forEach((id, i) => {
       entity = entity?.activities?.[id];
-      if (!entity) break;
-      levels.push({ entity, label: entity.eras?.[activeEra]?.label || id });
-    }
+      if (entity) levels.push({ entity, label: entity.eras?.[activeEra]?.label || id, ids: breadcrumbIds.slice(0, i + 1) });
+    });
     levels.pop(); // this view itself has no twin
     const hit = levels.reverse().find((l) => l.entity.eras?.[otherEra]?.images?.length);
-    return hit ? hit.label : null;
+    return hit ? { label: hit.label, ids: hit.ids, src: hit.entity.eras[otherEra].images[0].src } : null;
   }, [canTimeWarp, currentNode, activeEra, otherEra, breadcrumbKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Peek into the other era: the photo of the deepest view along the current breadcrumb
   // that exists there (the same place time warp will land on).
   const timeWarpPreview = useMemo(() => {
-    if (!canTimeWarp) return null;
+    if (!canTimeWarp) return timeWarpFrom ? { src: timeWarpFrom.src, label: timeWarpFrom.label } : null;
     let entity = currentNode;
     let pick = currentNode.eras?.[otherEra];
     for (const id of breadcrumbIds) {
@@ -122,11 +121,11 @@ export default function Roam() {
       pick = entity.eras[otherEra];
     }
     return { src: pick?.images?.[0]?.src || null, label: pick?.label || currentNode?.label || currentNodeId };
-  }, [canTimeWarp, currentNode, currentNodeId, otherEra, breadcrumbKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [canTimeWarp, timeWarpFrom, currentNode, currentNodeId, otherEra, breadcrumbKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleTimeWarp = () => {
-    if (!canTimeWarp) return;
-    navigateToPath(currentNodeId, breadcrumbIds, undefined, otherEra);
+    if (canTimeWarp) navigateToPath(currentNodeId, breadcrumbIds, undefined, otherEra);
+    else if (timeWarpFrom) navigateToPath(currentNodeId, timeWarpFrom.ids, undefined, otherEra);
   };
 
   // A view that only exists in the other era (e.g. a 2000s-only path) opens in that era.
