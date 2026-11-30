@@ -71,6 +71,7 @@ export default function RoamViewer({
   onSelectPathChoice,
   otherEra,
   canTimeWarp,
+  timeWarpFrom,
   onTimeWarp,
   timeWarpPreview,
 }) {
@@ -844,6 +845,7 @@ const handleContainerMouseUp = (e) => {
               era={era}
               otherEra={otherEra}
               canWarp={canTimeWarp}
+              warpFrom={timeWarpFrom}
               preview={timeWarpPreview}
               onWarp={handleTimeWarp}
               isPhotoLoading={isPhotoLoading}

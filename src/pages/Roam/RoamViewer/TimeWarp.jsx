@@ -21,7 +21,7 @@ const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 // showHint / onHintDismiss: the first-visit hint is timed by RoamViewer's hint sequence
-export default function TimeWarp({ era, otherEra, canWarp, preview, onWarp, isPhotoLoading, containerRef, portalTarget, showHint = false, hintMs = 5000, onHintDismiss }) {
+export default function TimeWarp({ era, otherEra, canWarp, warpFrom, preview, onWarp, isPhotoLoading, containerRef, portalTarget, showHint = false, hintMs = 5000, onHintDismiss }) {
   const [phase, setPhase] = useState('idle');
   const [warp, setWarp] = useState(null); // { to, src, origin: {x, y}, portrait }
   const portalRef = useRef(null);
@@ -88,7 +88,7 @@ export default function TimeWarp({ era, otherEra, canWarp, preview, onWarp, isPh
   const goingBack = ERA_ORDER.indexOf(otherEra) < ERA_ORDER.indexOf(era);
   const label = canWarp
     ? `Time warp to the ${otherEra}${preview?.label ? `: ${preview.label}` : ''}`
-    : `Time warp not available: no ${otherEra} view of this place`;
+    : `Time warp not available: no ${otherEra} view of this place${warpFrom ? `. Return to ${warpFrom} to time warp` : ''}`;
 
   return (
     <>
@@ -102,7 +102,7 @@ export default function TimeWarp({ era, otherEra, canWarp, preview, onWarp, isPh
           onClick={startWarp}
           disabled={!canWarp || phase !== 'idle'}
           aria-label={label}
-          title={canWarp ? undefined : `No ${otherEra} view of this place`}
+          title={canWarp ? undefined : `No ${otherEra} view of this place${warpFrom ? ` — return to ${warpFrom} to time warp` : ''}`}
         >
           {canWarp && <span className={styles.ripple} aria-hidden="true" />}
           {canWarp && <span className={`${styles.ripple} ${styles.rippleLate}`} aria-hidden="true" />}
@@ -118,6 +118,8 @@ export default function TimeWarp({ era, otherEra, canWarp, preview, onWarp, isPh
             <span className={styles.tagKicker}>Time warp</span>
             {/* Peter (Nov 26): say plainly when this view has no twin in the other era */}
             {canWarp ? `to the ${otherEra}` : `not available here`}
+            {/* ...and where it is: the nearest level up with a view in the other era */}
+            {!canWarp && warpFrom && <span className={styles.warpFrom}>Return to {warpFrom}</span>}
           </span>
         </button>
 

@@ -25,6 +25,10 @@
 
 .portalButton:disabled {
   cursor: default;
+}
+
+/* greyed portal, but the tag stays readable: it says where time warp works */
+.portalButton:disabled .portal {
   opacity: 0.55;
 }
 
@@ -139,6 +143,18 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   opacity: 0.85;
+}
+
+/* No twin here: where to go to time warp (long labels wrap within the tag) */
+.warpFrom {
+  display: block;
+  max-width: 130px;
+  margin-top: 2px;
+  font-size: 0.62rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: normal;
+  opacity: 0.9;
 }
 
 /* First-visit hint, beside the portal */
@@ -375,6 +391,7 @@
   .ripple { top: 22px; width: 44px; height: 44px; margin: -22px 0 0 -22px; }
   .eraTag { font-size: 0.6rem; padding: 2px 7px 3px; margin-top: -7px; }
   .tagKicker { font-size: 0.58rem; }
+  .warpFrom { font-size: 0.56rem; max-width: 110px; }
   .peek { left: 50%; bottom: calc(100% + 12px); transform: translate(-50%, 8px) scale(0.96); transform-origin: bottom center; }
   .portalButton:hover:not(:disabled) ~ .peek { transform: translate(-50%, 0); }
   .peekWindow { width: 150px; }

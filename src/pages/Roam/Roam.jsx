@@ -95,6 +95,21 @@ export default function Roam() {
     for (const id of breadcrumbIds) entity = entity?.activities?.[id];
     return Boolean(entity?.eras?.[otherEra]?.images?.length);
   }, [currentNode, otherEra, breadcrumbKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  // No twin here: name the nearest level up that does have the other era, so people know
+  // where to go to time warp (the button stays off, per Peter's Nov 24 rule).
+  const timeWarpFrom = useMemo(() => {
+    if (canTimeWarp || !currentNode) return null;
+    const levels = [{ entity: currentNode, label: currentNode.label }];
+    let entity = currentNode;
+    for (const id of breadcrumbIds) {
+      entity = entity?.activities?.[id];
+      if (!entity) break;
+      levels.push({ entity, label: entity.eras?.[activeEra]?.label || id });
+    }
+    levels.pop(); // this view itself has no twin
+    const hit = levels.reverse().find((l) => l.entity.eras?.[otherEra]?.images?.length);
+    return hit ? hit.label : null;
+  }, [canTimeWarp, currentNode, activeEra, otherEra, breadcrumbKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Peek into the other era: the photo of the deepest view along the current breadcrumb
   // that exists there (the same place time warp will land on).
   const timeWarpPreview = useMemo(() => {
@@ -315,6 +330,7 @@ export default function Roam() {
           onSelectPathChoice={handleSelectPathChoice}
           otherEra={otherEra}
           canTimeWarp={canTimeWarp}
+          timeWarpFrom={timeWarpFrom}
           onTimeWarp={handleTimeWarp}
           timeWarpPreview={timeWarpPreview}
         />
