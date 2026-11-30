@@ -92,9 +92,6 @@ export default function RoamDetail({
     (item) => item.isAvailableInEra !== false
   );
 
-  // No deeper things to do here -> the neighbours go straight into "Things to do here"
-  const siblingsInline = hasSiblings && availableActivities.length === 0;
-
   const stepper = hasSiblings && (
     <div className={styles.siblingStepper}>
       <button
@@ -183,29 +180,11 @@ export default function RoamDetail({
                     </li>
                   ))}
 
-                  {/* Nothing further inside this view: repeat the list from the level above,
-                      so the same things to do stay in view as you step through them */}
-                  {siblingsInline && siblingActivities.map((item) => {
-                    const isCurrent = item.id === currentActivityId;
-                    return (
-                      <li key={`sib-${item.id}`}>
-                        <button
-                          className={`${styles.todoItemButton} ${isCurrent ? styles.todoItemCurrent : ''}`}
-                          onClick={() => !isCurrent && onSiblingClick(item)}
-                          aria-current={isCurrent ? 'location' : undefined}
-                        >
-                          {item.label}
-                          {isCurrent && <span className={styles.youAreHere}>You're here</span>}
-                        </button>
-                      </li>
-                    );
-                  })}
                 </ul>
-                {siblingsInline && stepper}
               </div>
             )}
 
-            {hasSiblings && !siblingsInline && (
+            {hasSiblings && (
               <nav className={styles.siblingSection} aria-label={`More at ${previousLabel}`}>
                 <div className={styles.siblingHeaderRow}>
                   <h4 className={styles.todoHeader}>More at {previousLabel}</h4>
