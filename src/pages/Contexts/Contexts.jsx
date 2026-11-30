@@ -34,8 +34,9 @@ function ContextImage({ image, className, sizes }) {
   );
 }
 
-function Section({ section }) {
-  const { id, title, header = [], note, paragraphs, sources = [], explore = [] } = section;
+// Shared with the Topics page.
+export function Section({ section }) {
+  const { id, title, header = [], note, noteLink, noteAfter, paragraphs, sources = [], explore = [] } = section;
 
   return (
     <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
@@ -52,7 +53,13 @@ function Section({ section }) {
         </div>
       )}
 
-      {note && <p className={styles.note}>{note}</p>}
+      {note && (
+        <p className={styles.note}>
+          {note}
+          {noteLink && <> <Link to={noteLink.to}>{noteLink.label}</Link></>}
+          {noteAfter && <> {noteAfter}</>}
+        </p>
+      )}
 
       <div className={styles.prose}>
         {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
@@ -81,7 +88,17 @@ function Section({ section }) {
             {explore.map((item) => (
               <article key={item.file + item.callout} className={styles.card}>
                 <div className={styles.cardImageWrap}>
-                  <ContextImage image={item} className={styles.cardFrame} sizes="(max-width: 640px) 100vw, 360px" />
+                  {item.images?.length > 1 ? (
+                    // several photos: swipe / scroll sideways through them
+                    <div className={styles.cardGallery} tabIndex={0} aria-label={`${item.images.length} photos`}>
+                      {item.images.map((img) => (
+                        <ContextImage key={img.file} image={img} className={styles.cardFrame} sizes="(max-width: 640px) 100vw, 360px" />
+                      ))}
+                    </div>
+                  ) : (
+                    <ContextImage image={item.images?.[0] || item} className={styles.cardFrame} sizes="(max-width: 640px) 100vw, 360px" />
+                  )}
+                  {item.images?.length > 1 && <span className={styles.galleryCount}>{item.images.length} photos ›</span>}
                 </div>
                 <div className={styles.cardBody}>
                   {item.era && <span className={styles.era}>{item.era}</span>}

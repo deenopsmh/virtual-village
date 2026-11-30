@@ -143,7 +143,7 @@ export const ROAM_NETWORK = {
     "paths": {
       "up": "AA-to-GG",
       "down": "AA-to-D",
-      "left": "AA-to-BB"
+      "left": "AA-to-M"
     }
   },
   "AA-to-GG": {
@@ -173,7 +173,7 @@ export const ROAM_NETWORK = {
       "to": "AA"
     },
     "paths": {
-      "left": "AA-to-BB",
+      "left": "AA-to-M",
       "up": "AA-to-GG",
       "down": "AA-to-D"
     }
@@ -199,10 +199,12 @@ export const ROAM_NETWORK = {
       "left": "D-to-G"
     }
   },
+  // Peter, 24-25 Nov 2026: no forward arrow at E; turn around faces D, back steps to D-to-E
   "E": {
     "mapEndpoints": {},
     "paths": {
-      "up": "E-to-D"
+      "around": "E-to-D",
+      "down": "D-to-E"
     }
   },
   "D-to-G": {
@@ -282,46 +284,24 @@ export const ROAM_NETWORK = {
     },
     "paths": {}
   },
-  "AA-to-BB": {
+  "AA-to-M": {
     "mapEndpoints": {
       "from": "AA",
-      "to": "BB"
-    },
-    "paths": {
-      "left": "BB-to-M",
-      "right": "BB-to-AA"
-    }
-  },
-  "BB-to-AA": {
-    "mapEndpoints": {
-      "from": "BB",
-      "to": "AA"
-    },
-    "paths": {
-      "up": "AA-to-GG",
-      "down": "AA-to-D",
-      "left": "AA-to-BB"
-    }
-  },
-  "BB-to-M": {
-    "mapEndpoints": {
-      "from": "BB",
       "to": "M"
     },
     "paths": {
-      "up": "M-to-N",
-      "left": "M-to-L",
-      "right": "M-to-BB"
+      "left": "M-to-AA",
+      "right": "AA-to-M"
     }
   },
-  "M-to-BB": {
+  "M-to-AA": {
     "mapEndpoints": {
       "from": "M",
-      "to": "BB"
+      "to": "AA"
     },
     "paths": {
-      "left": "BB-to-M",
-      "right": "BB-to-AA"
+      "left": "M-to-AA",
+      "right": "AA-to-M"
     }
   },
   // 2000s-only paths (Peter's 2000s list, Oct 29 2026); arrows come from roamNavigation.js
@@ -379,5 +359,32 @@ export const ROAM_NETWORK = {
       "from": "A",
       "to": "Jagariya"
     }
+  },
+  // Peter, 25 Nov 2026: right turn from N to DD / left turn from DD to N
+  "DD-to-C": {
+    "mapEndpoints": {
+      "from": "DD",
+      "to": "C"
+    }
   }
+};
+
+// Arrows Peter set by hand (24-25 Nov 2026 lists). These win over the arrows worked out
+// from the map in roamNavigation.js. A view ID means "go there"; null means "no arrow".
+// `all` applies to both eras; an era key applies to that era only (and wins over `all`).
+export const MOVE_OVERRIDES = {
+  all: {
+    "A-to-Jagariya": { back: "A-to-Bhabua" },
+    "G-to-M": { back: null },
+    "M-to-G": { around: "M-to-N" },
+    "M-to-N": { around: "M-to-G" },
+    "N-to-DD": { right: "DD-to-C", around: "N-to-M", forward: null },
+    "DD-to-N": { left: "DD-to-C" },
+    "DD-to-C": { around: "DD-to-N", right: null },
+    "M-to-AA": { forward: "AA-to-GG" },
+  },
+  "2000s": {
+    // the bus stand matters more than the sheep (no A to Jagariya photo in the 2000s yet)
+    "B-to-A": { forward: "A-to-Bhabua" },
+  },
 };

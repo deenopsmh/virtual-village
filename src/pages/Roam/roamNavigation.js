@@ -10,7 +10,8 @@
 //   back (down)   step back one waypoint, same facing  -> a view that ends at X
 //
 // Single-point views (e.g. "E") have no heading; they keep the hand-set `paths`
-// from roamNetwork.js.
+// from roamNetwork.js. Arrows Peter set by hand (MOVE_OVERRIDES) win over all of this.
+import { MOVE_OVERRIDES } from './roamNetwork.js';
 
 const TURN_WINDOW = [30, 150]; // |angle| range that counts as a left/right turn
 const AROUND_MIN = 150;        // |angle| at least this counts as turning around
@@ -23,7 +24,7 @@ const norm = (deg) => {
   return d;
 };
 
-export function createNavigator(data, points) {
+export function createNavigator(data, points, era) {
   const pos = (id) => points[id]?.mapPosition;
 
   const heading = (id) => {
@@ -54,13 +55,26 @@ export function createNavigator(data, points) {
     return pick;
   };
 
-  return function getMoves(id) {
+  // Hand-set arrows for this era; a target that doesn't exist in this era is dropped.
+  const overridesFor = (id) => ({ ...MOVE_OVERRIDES.all?.[id], ...MOVE_OVERRIDES[era]?.[id] });
+  const applyOverrides = (id, moves) => {
+    const out = { ...moves };
+    for (const [move, target] of Object.entries(overridesFor(id))) {
+      out[move] = target && data[target] ? target : null;
+    }
+    return out;
+  };
+
+  return (id) => applyOverrides(id, computeMoves(id));
+
+  function computeMoves(id) {
     const node = data[id];
     const h = heading(id);
     if (!node || h === null) {
       // single-point view: hand-set arrows, mapped onto the relative controls
       const p = node?.paths || {};
-      return { forward: p.up || null, back: p.down || null, left: p.left || null, right: p.right || null, around: null };
+      const ok = (t) => (t && data[t] ? t : null);
+      return { forward: ok(p.up), back: ok(p.down), left: ok(p.left), right: ok(p.right), around: ok(p.around) };
     }
 
     const { from, to } = node.mapEndpoints;
@@ -80,5 +94,5 @@ export function createNavigator(data, points) {
     const back = best(behind, h, (d) => Math.abs(d) <= STRAIGHT_MAX, 0);
 
     return { forward, back, left, right, around };
-  };
+  }
 }

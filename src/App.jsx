@@ -7,12 +7,12 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Roam from './pages/Roam/Roam';
 import About from './pages/About/About';
 import Contexts from './pages/Contexts/Contexts';
+import Topics from './pages/Topics/Topics';
 import ComingSoon from './pages/ComingSoon/ComingSoon';
 import ScrollToTop from './components/ScrollToTop';
 
 // Sections in the menu that aren't built yet: a proper page instead of a blank screen
 const PLANNED = [
-  { path: '/topics', title: 'Topics', description: 'Themes such as religion, caste, agriculture, education and daily life, drawn from across the archive. This section is being prepared.' },
   { path: '/maps', title: 'Maps', description: 'Interactive maps of Chainpur and its neighbouring villages, showing landmarks and how the village has changed. This section is being prepared.' },
   { path: '/history', title: 'History', description: 'Historical materials covering more than two centuries of village life. This section is being prepared.' },
   { path: '/oral-histories', title: 'Oral Histories', description: 'Personal testimonies and life stories from the people of Chainpur. This section is being prepared.' },
@@ -55,6 +55,7 @@ export default function App() {
         />
 
         <Route path="/contexts" element={<Contexts />} />
+        <Route path="/topics" element={<Topics />} />
 
         {PLANNED.map(({ path, title, description }) => (
           <Route key={path} path={path} element={<ComingSoon title={title} description={description} />} />

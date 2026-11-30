@@ -3,6 +3,7 @@ import styles from './RoamDetail.module.css';
 
 export default function RoamDetail({
   era,
+  viewDate,
   activeNode,
   currentContext,
   currentActivities = [],
@@ -91,6 +92,30 @@ export default function RoamDetail({
     (item) => item.isAvailableInEra !== false
   );
 
+  // No deeper things to do here -> the neighbours go straight into "Things to do here"
+  const siblingsInline = hasSiblings && availableActivities.length === 0;
+
+  const stepper = hasSiblings && (
+    <div className={styles.siblingStepper}>
+      <button
+        className={styles.stepButton}
+        disabled={!prevSibling}
+        onClick={() => prevSibling && onSiblingClick(prevSibling)}
+        title={prevSibling ? prevSibling.label : undefined}
+      >
+        ‹ Previous
+      </button>
+      <button
+        className={`${styles.stepButton} ${styles.stepNext}`}
+        disabled={!nextSibling}
+        onClick={() => nextSibling && onSiblingClick(nextSibling)}
+        title={nextSibling ? nextSibling.label : undefined}
+      >
+        Next ›
+      </button>
+    </div>
+  );
+
   return (
     <div className={styles.detailsContainer}>
 
@@ -126,7 +151,7 @@ export default function RoamDetail({
             <span className={styles.locationLabel}>You are at</span>
             {era && (
               <span className={`${styles.eraLabel} ${era === '2000s' ? styles.eraLabelPast : ''}`}>
-                in the {era}
+                In the {viewDate || era}
               </span>
             )}
           </div>
@@ -141,32 +166,46 @@ export default function RoamDetail({
               <div className={styles.todoSection}>
                 <h4 className={styles.todoHeader}>Things to do here</h4>
                 <ul className={styles.todoList}>
+                  {/* Peter (Nov 26): "Return to…" is the top thing to do on every inner page */}
+                  {canGoBack && (
+                    <li>
+                      <button className={styles.todoItemButton} onClick={onBackOneLevel}>
+                        ← Return to {previousLabel}
+                      </button>
+                    </li>
+                  )}
+
                   {availableActivities.map((item) => (
                     <li key={item.id}>
-                      <button
-                        className={styles.todoItemButton}
-                        onClick={() => onHotspotClick(item)}
-                      >
+                      <button className={styles.todoItemButton} onClick={() => onHotspotClick(item)}>
                         {item.label}
                       </button>
                     </li>
                   ))}
 
-                  {canGoBack && (
-                    <li>
-                      <button
-                        className={styles.todoItemButton}
-                        onClick={onBackOneLevel}
-                      >
-                        ← Return to {previousLabel}
-                      </button>
-                    </li>
-                  )}
+                  {/* Nothing further inside this view: repeat the list from the level above,
+                      so the same things to do stay in view as you step through them */}
+                  {siblingsInline && siblingActivities.map((item) => {
+                    const isCurrent = item.id === currentActivityId;
+                    return (
+                      <li key={`sib-${item.id}`}>
+                        <button
+                          className={`${styles.todoItemButton} ${isCurrent ? styles.todoItemCurrent : ''}`}
+                          onClick={() => !isCurrent && onSiblingClick(item)}
+                          aria-current={isCurrent ? 'location' : undefined}
+                        >
+                          {item.label}
+                          {isCurrent && <span className={styles.youAreHere}>You're here</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ul>
+                {siblingsInline && stepper}
               </div>
             )}
 
-            {hasSiblings && (
+            {hasSiblings && !siblingsInline && (
               <nav className={styles.siblingSection} aria-label={`More at ${previousLabel}`}>
                 <div className={styles.siblingHeaderRow}>
                   <h4 className={styles.todoHeader}>More at {previousLabel}</h4>
@@ -175,24 +214,7 @@ export default function RoamDetail({
                   </span>
                 </div>
 
-                <div className={styles.siblingStepper}>
-                  <button
-                    className={styles.stepButton}
-                    disabled={!prevSibling}
-                    onClick={() => prevSibling && onSiblingClick(prevSibling)}
-                    title={prevSibling ? prevSibling.label : undefined}
-                  >
-                    ‹ Previous
-                  </button>
-                  <button
-                    className={`${styles.stepButton} ${styles.stepNext}`}
-                    disabled={!nextSibling}
-                    onClick={() => nextSibling && onSiblingClick(nextSibling)}
-                    title={nextSibling ? nextSibling.label : undefined}
-                  >
-                    Next ›
-                  </button>
-                </div>
+                {stepper}
 
                 <ol className={styles.siblingList}>
                   {siblingActivities.map((item) => {

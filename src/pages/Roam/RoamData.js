@@ -1,112 +1,34 @@
 import ROAM_CONTENT from "./roamContent.generated.json";
 
+// Waypoint positions in % of Peter's full master map (client-notes/"Virtual Village 3 to bus
+// stand wo waypoints labelled master map 24Oc26.jpg", 1232 x 1468), measured from its yellow
+// waypoint dots. The south map is the same drawing enlarged, so these work for both maps
+// (see roamMaps.js). N, DD and V have no dot on Peter's map; they keep their earlier spots.
 export const POINT_DATA = {
-  "Chand": {
-    mapPosition: { top: 6.5, left: 50.1 }
-  },
-  // Off-map destination: the "to Jagariya" road heading north from the main road near A
-  "Jagariya": {
-    mapPosition: { top: 2.0, left: 69.4 }
-  },
-  "Bhabua": {
-    mapPosition: { top: 6.5, left: 82.0 }
-  },
-  "Sherpur": {
-    mapPosition: { top: 78.5, left: 66.0 }
-  },
-  "A": {
-    mapPosition: { top: 6.5, left: 65 }
-  },
-  "B": {
-    mapPosition:  { top: 37.0, left: 65.1 },
-  },
-  "FF": {
-    mapPosition: { top: 51.0, left: 61.9 }
-  },
-  // "T": {
-  //   mapPosition: { top: 1009, left: 941 }
-  // },
-  // "S": {
-  //   mapPosition: { top: 989, left: 798 }
-  // },
-  "EE": {
-    mapPosition: { top: 60.9, left: 62.0 }
-  },
-  "C": {
-    mapPosition: { top: 63.3, left: 61.5 }
-  },
-  "GG": {
-    mapPosition: { top: 68.0, left: 62.0 }
-  },
-  "AA": {
-    mapPosition: { top: 73.1, left: 62.0 }
-  },
-  "D": {
-    mapPosition: { top: 78.3, left: 61.5 }
-  },
-  "E": {
-    mapPosition: { top: 84.4, left: 61.5 }
-  },
-  "V": {
-    mapPosition: { top: 63.5, left: 73.1 }
-  },
-  // "W": {
-  //   mapPosition: { top: 1261, left: 1305 }
-  // },
-  // "X": {
-  //   mapPosition: { top: 1315, left: 1491 }
-  // },
-  // DD: from the labelled waypoint map (old 1712x2002 pixels 996, 1266), same scale as C/K/N
-  "DD": {
-    mapPosition: { top: 63.6, left: 58.0 }
-  },
-  // "Y": {
-  //   mapPosition: { top: 1327, left: 979 }
-  // },
-  // "P": {
-  //   mapPosition: { top: 1226, left: 887 }
-  // },
-  // "O": {
-  //   mapPosition: { top: 1341, left: 844 }
-  // },
-  "N": {
-    mapPosition: { top: 69.4, left: 49.0 }
-  },
-  "M": {
-    mapPosition: { top: 74.4, left: 51.3 }
-  },
-  // "Q": {
-  //   mapPosition: { top: 1226, left: 750 }
-  // },
-  // "R": {
-  //   mapPosition: { top: 1266, left: 761 }
-  // },
-  "L": {
-    mapPosition: { top: 74.2, left: 43.0 }
-  },
-  "BB": {
-    mapPosition: { top: 74.4, left: 57.8 }
-  },
-  "K": {
-    mapPosition:  { top: 81.6, left: 42.7 }
-  },
-  "G": {
-    mapPosition: { top: 80.9, left: 50.5 }
-  },
-  // Off-map destination: the "to Naugrah" road, lower left
-  "Naughara": {
-    mapPosition: { top: 94.0, left: 3.0 }
-  },
-  // "UH": {
-  //   mapPosition: { top: 1750, left: 876 }
-  // },
-  // "I": {
-  //   mapPosition: { top: 1798, left: 712 }
-  // },
-  // "J": {
-  //   mapPosition: { top: 1841, left: 621 }
-  // },
-}
+  // off-map destinations at the ends of the roads
+  "Chand": { mapPosition: { top: 6.5, left: 50.0 } },
+  "Jagariya": { mapPosition: { top: 2.0, left: 71.3 } },
+  "Bhabua": { mapPosition: { top: 6.8, left: 82.0 } },
+  "Sherpur": { mapPosition: { top: 82.0, left: 70.5 } },
+  "Naughara": { mapPosition: { top: 94.0, left: 1.5 } },
+
+  "A": { mapPosition: { top: 7.56, left: 66.68 } },
+  "B": { mapPosition: { top: 40.36, left: 66.23 } },
+  "FF": { mapPosition: { top: 51.46, left: 61.85 } },
+  "EE": { mapPosition: { top: 61.38, left: 61.85 } },
+  "C": { mapPosition: { top: 63.56, left: 61.89 } },
+  "GG": { mapPosition: { top: 70.40, left: 62.01 } },
+  "AA": { mapPosition: { top: 73.30, left: 62.18 } },
+  "D": { mapPosition: { top: 78.10, left: 61.93 } },
+  "E": { mapPosition: { top: 82.77, left: 60.27 } },
+  "V": { mapPosition: { top: 63.5, left: 73.1 } },
+  "DD": { mapPosition: { top: 63.6, left: 58.0 } },
+  "N": { mapPosition: { top: 69.4, left: 49.0 } },
+  "M": { mapPosition: { top: 74.32, left: 51.66 } },
+  "L": { mapPosition: { top: 74.25, left: 42.94 } },
+  "G": { mapPosition: { top: 79.63, left: 51.70 } },
+  "K": { mapPosition: { top: 81.20, left: 42.05 } },
+};
 
 export const HOTSPOT_TYPE_ICONS = {
   "street-view": "🚶",

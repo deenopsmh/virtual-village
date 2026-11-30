@@ -88,7 +88,7 @@ export default function TimeWarp({ era, otherEra, canWarp, preview, onWarp, isPh
   const goingBack = ERA_ORDER.indexOf(otherEra) < ERA_ORDER.indexOf(era);
   const label = canWarp
     ? `Time warp to the ${otherEra}${preview?.label ? `: ${preview.label}` : ''}`
-    : `Time warp unavailable: no ${otherEra} view of this place yet`;
+    : `Time warp not available: no ${otherEra} view of this place`;
 
   return (
     <>
@@ -102,7 +102,7 @@ export default function TimeWarp({ era, otherEra, canWarp, preview, onWarp, isPh
           onClick={startWarp}
           disabled={!canWarp || phase !== 'idle'}
           aria-label={label}
-          title={canWarp ? undefined : `No ${otherEra} view of this place yet`}
+          title={canWarp ? undefined : `No ${otherEra} view of this place`}
         >
           {canWarp && <span className={styles.ripple} aria-hidden="true" />}
           {canWarp && <span className={`${styles.ripple} ${styles.rippleLate}`} aria-hidden="true" />}
@@ -116,7 +116,8 @@ export default function TimeWarp({ era, otherEra, canWarp, preview, onWarp, isPh
           </span>
           <span className={styles.eraTag} aria-hidden="true">
             <span className={styles.tagKicker}>Time warp</span>
-            {canWarp ? `to the ${otherEra}` : `no ${otherEra} yet`}
+            {/* Peter (Nov 26): say plainly when this view has no twin in the other era */}
+            {canWarp ? `to the ${otherEra}` : `not available here`}
           </span>
         </button>
 

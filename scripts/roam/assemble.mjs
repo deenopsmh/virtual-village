@@ -57,6 +57,16 @@ export function assemble(rows, network) {
     }
   }
 
+  // "link" rows jump to another view; their Description holds that view's ID
+  for (const [id, entry] of byId) {
+    for (const r of entry.rows) {
+      if (r.Type !== "link") continue;
+      const target = byId.get(r.Description.trim());
+      if (!target) errors.push(`${where(r)}: link target "${r.Description}" not found (put the view's ID in Description)`);
+      else if (!target.rows.some((t) => t.Era === r.Era)) errors.push(`${where(r)}: link target "${r.Description}" has no ${r.Era} row`);
+    }
+  }
+
   for (const id of Object.keys(network)) {
     if (!byId.has(id)) warnings.push(`network path "${id}" has no rows in the sheet`);
   }
@@ -77,8 +87,11 @@ export function assemble(rows, network) {
   const erasOf = (entry, withLabel) => {
     const eras = {};
     for (const r of [...entry.rows].sort((a, b) => ERAS.indexOf(a.Era) - ERAS.indexOf(b.Era))) {
+      const ord = Number(r.Order);
       eras[r.Era] = {
         ...(withLabel ? { label: r.Label } : {}),
+        // each era keeps its own place in "Things to do here" (twins can sit differently)
+        ...(withLabel && r.Order !== "" && Number.isFinite(ord) ? { order: ord } : {}),
         description: r.Description,
         images: imageFrom(r),
         interview: null,
@@ -94,6 +107,7 @@ export function assemble(rows, network) {
       const key = childId.split("/").pop();
       out[key] = {
         type: child.rows[0].Type,
+        ...(child.rows[0].Type === "link" ? { linkTo: child.rows[0].Description.trim() } : {}),
         hotspotPosition: parsePoint(child.rows[0].Hotspot),
         eras: erasOf(child, true),
         activities: buildActivities(child),

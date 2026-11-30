@@ -1,19 +1,18 @@
 import styles from './RoamViewer.module.css';
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
-import mapLight from '/src/assets/waypoint-map-light.png';
-import mapDark from '/src/assets/waypoint-map-dark.png';
 import ResponsiveImage from '../../../components/ResponsiveImage';
 import TimeWarp from './TimeWarp';
 import { HOTSPOT_TYPE_ICONS, DEFAULT_HOTSPOT_ICON, ROAM_DATA, POINT_DATA } from '../RoamData';
 import { createNavigator } from '../roamNavigation';
+import { mapForView, toMapPercent } from '../roamMaps';
 
 // One navigator per era: arrows and map lines only lead to views that exist in that era
 // (e.g. DD-to-N is 2000s-only).
 const dataForEra = (era) =>
   Object.fromEntries(Object.entries(ROAM_DATA).filter(([, d]) => d?.eras?.[era]));
 const NAVIGATORS = {
-  '2020s': createNavigator(dataForEra('2020s'), POINT_DATA),
-  '2000s': createNavigator(dataForEra('2000s'), POINT_DATA),
+  '2020s': createNavigator(dataForEra('2020s'), POINT_DATA, '2020s'),
+  '2000s': createNavigator(dataForEra('2000s'), POINT_DATA, '2000s'),
 };
 
 // Icons for the navigation pad (VV2 layout: arrows around a turn-around button)
@@ -54,12 +53,14 @@ export default function RoamViewer({
   activeNode,
   activeNodeId,
   era,
+  viewDate,
   currentContext,
   currentActivities = [],
   onNavigate,
   onHotspotClick,
   onBackOneLevel,
   canGoBack,
+  backOneLevelLabel,
   mapPoints,
   selectedOriginId,
   setSelectedOriginId,
@@ -129,26 +130,10 @@ export default function RoamViewer({
   const [mapPan, setMapPan] = useState({ x: 0, y: 0 });
   const [isMapDragging, setIsMapDragging] = useState(false);
 
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    if (typeof document === 'undefined') return false;
-    if (document.documentElement.classList.contains('dark')) return true;
-    if (typeof window !== 'undefined') {
-      return window.localStorage.getItem('theme') === 'dark';
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return undefined;
-    const root = document.documentElement;
-    const updateTheme = () => setIsDarkMode(root.classList.contains('dark'));
-    updateTheme();
-    const observer = new MutationObserver(updateTheme);
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-
-  const customMapDrawing = isDarkMode ? mapDark : mapLight;
+  // Peter's maps: the full map (to the bus stand) at or north of B, the larger village map
+  // south of it. Waypoint positions are converted onto whichever map is showing.
+  const activeMap = mapForView(activeNode?.mapEndpoints || ROAM_DATA[activeNodeId]?.mapEndpoints);
+  const mapYScale = activeMap.height / activeMap.width;
 
   const containerRef = useRef(null);
   // The scene element as state too, so the time-warp overlay can render into it.
@@ -229,9 +214,10 @@ const handleBack = () => {
   const getMoves = NAVIGATORS[era] || NAVIGATORS['2020s'];
 
   const pointLookup = (mapPoints || []).reduce((acc, point) => {
-    acc[point.id] = point;
+    acc[point.id] = { ...point, mapPosition: toMapPercent(activeMap, point.mapPosition) };
     return acc;
   }, {});
+  const isOnMap = (pos) => pos && pos.top >= 0 && pos.top <= 100 && pos.left >= 0 && pos.left <= 100;
 
   const uniqueFromKeys = Array.from(
     new Set(
@@ -248,7 +234,7 @@ const handleBack = () => {
       position: pointLookup[key]?.mapPosition,
       isViewPoint: isSinglePoint(key) && Boolean(ROAM_DATA[key]),
     }))
-    .filter((point) => point.position);
+    .filter((point) => isOnMap(point.position));
 
   useEffect(() => {
     setActiveImageIndex(0);
@@ -278,8 +264,9 @@ const handleBack = () => {
       }));
     }
 
-    // Current view = animated line; every view the nav pad can reach = solid line.
-    const reachable = [...new Set(Object.values(getMoves(activeNodeId)).filter(Boolean))]
+    // Current view = animated line; every view the nav pad can reach = solid line
+    // (none inside a place, where the pad only goes back out).
+    const reachable = canGoBack ? [] : [...new Set(Object.values(getMoves(activeNodeId)).filter(Boolean))]
       .filter((id) => id !== activeNodeId)
       .map((pathKey) => ({ pathKey, isCurrentSegment: false }));
 
@@ -289,7 +276,7 @@ const handleBack = () => {
       : [];
 
     return [...reachable, ...current]; // current drawn last so it sits on top
-  }, [selectedOriginId, activeOriginPaths, activeNode, activeNodeId, getMoves]);
+  }, [selectedOriginId, activeOriginPaths, activeNode, activeNodeId, getMoves, canGoBack]);
 
   const moves = useMemo(() => getMoves(activeNodeId), [activeNodeId, getMoves]);
 
@@ -331,7 +318,8 @@ const handleBack = () => {
     // Portrait photos are shown whole (contain) over a blurred backdrop: zooming them to
     // fill a wide frame would crop most of the picture. Landscape photos fill the frame
     // (cover) and can be dragged.
-    const isPortraitPhoto = imageRatio < 1;
+    // Very wide photos (e.g. a long shop sign) are shown whole too, or their ends get cut off.
+    const isPortraitPhoto = imageRatio < 1 || imageRatio > containerRatio * 1.2;
     setIsPortrait(isPortraitPhoto);
 
     const ZOOM_PAD = 1.03;
@@ -639,6 +627,13 @@ const handleContainerMouseUp = (e) => {
           </div>
         )}
 
+        {/* Peter (Nov 29): the date in the upper right of the photo, in a tinted box */}
+        {!isSplitViewOpen && (
+          <div className={`${styles.dateStamp} ${era === '2000s' ? styles.dateStampPast : ''}`} aria-label={`Photo from the ${viewDate || era}`}>
+            {viewDate || era}
+          </div>
+        )}
+
         {showBackButton && !isSplitViewOpen && (
           <button
             className={styles.hotspotBackButton}
@@ -652,7 +647,11 @@ const handleContainerMouseUp = (e) => {
 
         {!isSplitViewOpen && (
           <div
-            className={`${styles.miniMapWrapper} ${isMapVisible ? '' : styles.miniMapHidden}`}
+            className={`${styles.miniMapWrapper} ${activeMap.width > activeMap.height ? styles.miniMapWide : ''} ${isMapVisible ? '' : styles.miniMapHidden}`}
+            style={{
+              aspectRatio: `${activeMap.width} / ${activeMap.height}`,
+              '--map-max-h': `${Math.round(((activeMap.width > activeMap.height ? 460 : 400) * activeMap.height) / activeMap.width)}px`,
+            }}
             onMouseDown={(e) => e.stopPropagation()}
           >
             <div
@@ -668,15 +667,17 @@ const handleContainerMouseUp = (e) => {
               onMouseLeave={handleMapMouseUp}
             >
               <img
-                src={customMapDrawing}
-                alt="Village Map Layout Sketch"
+                src={activeMap.src}
+                alt="Map of Chainpur with the Roam waypoints"
                 className={styles.miniMapGraphic}
                 draggable="false"
                 onDragStart={(e) => e.preventDefault()}
                 onClick={handleMiniMapClick}
               />
 
-              <svg className={styles.miniMapSvgLayer} viewBox="0 0 100 100" preserveAspectRatio="none">
+              {/* Same proportions as the map image, so circles stay round: x runs 0-100, y runs
+                  0-100*mapYScale (positions are % of the map, so y is scaled by mapYScale) */}
+              <svg className={styles.miniMapSvgLayer} viewBox={`0 0 100 ${100 * mapYScale}`} preserveAspectRatio="none">
                 {activeMinimapPaths.map((item) => {
                   const targetNodeObj = ROAM_DATA[item.pathKey] || activeNode;
 
@@ -695,16 +696,18 @@ const handleContainerMouseUp = (e) => {
                   const toIsViewPoint = isSinglePoint(endpoints.to) && Boolean(ROAM_DATA[endpoints.to]);
                   const targetGap = toIsViewPoint ? 2.1 : 1.3;
 
+                  const fromY = fromPoint.top * mapYScale;
+                  const toY = toPoint.top * mapYScale;
                   const dx = toPoint.left - fromPoint.left;
-                  const dy = toPoint.top - fromPoint.top;
+                  const dy = toY - fromY;
                   const dist = Math.hypot(dx, dy) || 1;
                   const unitX = dx / dist;
                   const unitY = dy / dist;
 
                   const tipX = toPoint.left - unitX * targetGap;
-                  const tipY = toPoint.top - unitY * targetGap;
+                  const tipY = toY - unitY * targetGap;
 
-                  const path = `M ${fromPoint.left} ${fromPoint.top} L ${tipX} ${tipY}`;
+                  const path = `M ${fromPoint.left} ${fromY} L ${tipX} ${tipY}`;
 
                   return (
                     <g
@@ -741,15 +744,15 @@ const handleContainerMouseUp = (e) => {
                     {isViewPoint ? (
                       <>
                         <polygon
-                          points={diamondPoints(position.left, position.top, 1.9)}
+                          points={diamondPoints(position.left, position.top * mapYScale, 1.9)}
                           className={styles.viewWaypointRing}
                         />
                         <polygon
-                          points={diamondPoints(position.left, position.top, 1.3)}
+                          points={diamondPoints(position.left, position.top * mapYScale, 1.3)}
                           className={styles.viewWaypointDot}
                         />
                         <polygon
-                          points={diamondPoints(position.left, position.top, 0.6)}
+                          points={diamondPoints(position.left, position.top * mapYScale, 0.6)}
                           className={styles.viewWaypointCore}
                         />
                       </>
@@ -772,6 +775,18 @@ const handleContainerMouseUp = (e) => {
                   </g>
                 ))}
               </svg>
+
+              {/* Waypoint letters (Peter: "A to B" only makes sense if the waypoints are labelled) */}
+              {originPoints.map(({ id, position }) => (
+                <span
+                  key={`label-${id}`}
+                  className={`${styles.waypointLabel} ${mapPoints?.find((p) => p.id === id)?.isActive ? styles.waypointLabelActive : ''}`}
+                  style={{ top: `${position.top}%`, left: `${position.left}%` }}
+                  aria-hidden="true"
+                >
+                  {id}
+                </span>
+              ))}
             </div>
 
             <div className={styles.miniMapZoomControls} onMouseDown={(e) => e.stopPropagation()}>
@@ -842,15 +857,27 @@ const handleContainerMouseUp = (e) => {
             <span className={styles.padWrap}>
             <nav className={styles.navigationPad} aria-label="Move through Chainpur">
               {NAV_BUTTONS.map(({ move, verb, area }) => {
-                const target = moves[move];
-                const label = target ? `${verb}: ${ROAM_DATA[target]?.label || target}` : `${verb} (not available here)`;
+                // Peter: inside a place (any level below the path), the only arrow is the down
+                // arrow, which goes back up one level; the others stay off until you're back on the path.
+                const upOneLevel = move === 'back' && canGoBack;
+                const target = upOneLevel ? 'parent' : canGoBack ? null : moves[move];
+                const label = upOneLevel
+                  ? `Go back to: ${backOneLevelLabel}`
+                  : canGoBack
+                    ? `${verb} (go back out to the road first)`
+                    : target ? `${verb}: ${ROAM_DATA[target]?.label || target}` : `${verb} (not available here)`;
                 return (
                   <button
                     key={move}
                     className={`${styles.padButton} ${move === 'around' ? styles.padAround : ''}`}
                     style={{ gridArea: area }}
                     disabled={!target}
-                    onClick={() => { if (target) { dismissHint('pad'); onNavigate(target); } }}
+                    onClick={() => {
+                      if (!target) return;
+                      dismissHint('pad');
+                      if (upOneLevel) onBackOneLevel();
+                      else onNavigate(target);
+                    }}
                     onMouseDown={(e) => e.stopPropagation()}
                     title={label}
                     aria-label={label}
@@ -864,7 +891,7 @@ const handleContainerMouseUp = (e) => {
               <span className={`${styles.hudHint} ${styles.padHint}`} role="note" style={{ '--hint-ms': `${HINT_MS.pad}ms` }}>
                 <span className={styles.hintTitle}>Walk around with the arrows</span>
                 <span className={styles.hintRow}><strong>↑</strong> walk forward</span>
-                <span className={styles.hintRow}><strong>↓</strong> step back</span>
+                <span className={styles.hintRow}><strong>↓</strong> step back (inside a place: go back out)</span>
                 <span className={styles.hintRow}><strong>← →</strong> turn left or right</span>
                 <span className={styles.hintRow}><strong>⟳</strong> turn around (middle)</span>
               </span>

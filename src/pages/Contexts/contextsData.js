@@ -41,7 +41,9 @@ export const CONTEXT_SECTIONS = [
         caption: "To Chainpur's south, its neighborhoods fade into fields that extend to those of other villages before ending at the escarpment of the Kaimur Hills.",
       },
     ],
-    note: "See also Environment under the Topics banner.",
+    note: "See also",
+    noteLink: { to: "/topics#environment", label: "Environment" },
+    noteAfter: "under Topics.",
     paragraphs: [
       "Human and natural environments blend far more seamlessly in Chainpur than in most cities or suburbs of India. Agriculture requires most residents to leave their homes, walk through Chainpur's streets, and work in the fields of that or another village. Most residents closely follow the weather, the position of the sun, and the phases of the moon in concern for their impact on agriculture or in expectation of religious practices or holidays. Homes have few amenities in terms of climate control: air conditioning for the wealthy, ceiling fans and electric heaters for the middle class. Many others have no such amenities. Although the electricity supply is far more dependable now than in the 1990s, power cuts occasionally occur. See more under “Topics: Agriculture and Pastoralism.”",
       "Chainpur and its surrounding villages stand at the southern border of the Gangetic Valley. Fifty kilometers to the west and arcing across the north, the River Ganga (or Ganges) meanders across the expansive and flat plain that it has eroded in its passage eastward across north India over millennia. Just to the south, the Deccan Plateau rises as a tableland dominating the center of the Subcontinent. The residents of the Chainpur nexus understand these two regions as very distinct yet integrate both into their everyday lives.",

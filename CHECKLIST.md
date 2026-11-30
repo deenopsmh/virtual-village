@@ -110,6 +110,49 @@ Source: `Roam labels 2000s VV3 29Oct26.docx` (images in Drive: "labelled VV3 new
 - [ ] Glossary (rebuild from VV2 text files)
 - [ ] Interviews / oral histories (data has `interview` field, unused)
 
+## 8. Peter's Nov 24-26 files (done Nov 26)
+Source: `Roam changes list 24 November 2026.docx`, `Roam navigation changes for 2000s list 25 November 2026.docx`, `VV3 Topics texts and images – Environment only.docx`, the two 24Oc26 master maps
+- [x] "Sideways" photos: AM Quartex returns EXIF-rotated portrait photos sideways for width requests; `ResponsiveImage` now asks for heights
+- [x] Reverse paths had the forward photo (cause of the "turn around shows X" and "memory" reports): B→A, FF→B, C→EE, EE→FF, GG→C, AA→GG, D→AA, D→E (actual), G→D (right detail), K→G
+- [x] Arrows: hand-set overrides in `MOVE_OVERRIDES` (roamNetwork.js) — E, A→Jagariya back, G→M, M↔N/G turn-around, N→DD, DD→N, M→AA; 2000s B→A forward = A→Bhabhua
+- [x] BB dropped: M→BB = M→AA, AA→BB = AA→M (both eras); BB→AA, BB→M deleted; 2000s M→AA got AA→M's side views; new path DD→C
+- [x] A→B: e-Scooter item removed (A→B and B→A); temple entrance/door photos swapped; "not enable"; "A to Chand village road"
+- [x] Time warp hidden unless the exact view has an other-era photo
+- [x] Maps: full map at/north of B, south "wo borders" map elsewhere (`roamMaps.js`); waypoints re-plotted from Peter's dots and labelled
+- [x] Very wide photos (Kripa shop sign) shown whole
+- [x] Topics page (`/topics`) with Environment; Contexts note links to it
+- [x] Sheet fully updated (all edits, incl. I53:K53); matches data/roam-content.csv
+- [x] Copied into "VV3 site images" (Peter's files aren't public): K to G, Malik Sharma 2009, DD to C DETAIL 2000s, new Fashion Boy shop detail, Indian pond heron, gobar, waterpump, Hath(i) Kua well
+- [ ] **(Charlie)** Re-upload the new "A to Chand Fashion Boy shop detail" to AM Quartex (the AM Quartex copy is the old photo)
+- [ ] **(Peter)** B→A 2020s forward: his list says B→FF, but his 2000s list implies A→Jagariya is right — left as A→Jagariya
+- [ ] **(Peter)** "flora Chainpur 2026" header image and the vulture image not supplied; "Svacch Sarvekhan Gramin" translation ("??") missing; typos fixed ("no such", "an Indian", "was Rs")
+
+## 9. Peter's 2020s sideviews list (26 Nov, done Nov 27)
+Script: `scripts/roam/import-peter-doc/apply-nov26.mjs`. Sheet updated (19 cells + 22 rows appended, verified identical, 572 rows).
+- [x] Time warp portal shown greyed out ("not available here") when the view has no twin in the other era
+- [x] Less space between "Things to do here" and "More at …"
+- [x] Inner pages: "← Return to …" is first; with nothing deeper, the parent's list repeats there (current item marked) with Previous / Next
+- [x] D to E: two renamed links
+- [x] G to K + K to G: Jama Masjid, Hath-i Kua, Nandlal, chai dukhan photos; growth-of-the-masjid → 2010s page → decoration detail + link back to the 2020s mosque; chai dukhan renames (Govinda / Krishna, pakoras)
+- [x] New row type `link` (Description = ID of the view it opens)
+- [x] M to N (and N to M): View a Quran + prayer calendar on the path and all four masjid views
+- [ ] Peter: should the 2010s masjid pages also hang off the 2000s Jama Masjid page? (list says "both the 2020s level and the 2000s level" but is headed "ONLY FOR 2020s")
+
+## 10. Peter's 2000s sideviews list (29 Nov, done Nov 29)
+Script: `scripts/roam/import-peter-doc/apply-nov29.mjs`. Sheet updated (cell ranges + 2 rows appended; published CSV verified identical, 574 rows).
+- [x] Date more visible: red (2000s) / blue (2020s) pill "In the 2000s" in the side panel + tinted "2000s" stamp in the photo's upper right
+- [x] Date = decade in the photo's title when it names one (GG to C → "In the 1990s"; also the new 1990s photos: E to south ×3, family masjid exterior, cosmetics vendor)
+- [x] All the nesting on A↔B, FF↔EE, EE↔C, GG↔AA, AA↔D, D↔E, E, D↔G, G↔K (+ G↔M mosque/Sufi tomb), M↔N; path lists in Peter's order
+- [x] "Things to do here" order is now per era (twins can sit in different places in each era)
+- [x] Time warp now lands on the same view for: Mahadev mandir, Shiv mandir + 2 sub-views, EE↔C masjid, Sufi tomb detail, ritual-items shop, Harsu Brahm murti, ox-team plow ↔ tractor at work, Mubarak Shah tomb + inside, chai dukhan + Try some namkeen (2000s IDs renamed to the 2020s IDs)
+- [x] Renames/texts: Stop in for some chai, Fix your sandal, View a sermon, Friday mosque, shop's shrine, Dham (Abode), gamcha sentence, Lakshmi & Ganesh, agricultural life, Krishna & Govinda; 2020s "fried vegetables"; 2020s View the harvest under the southern edge
+- [x] 17 photos copied into "VV3 site images/Roam 2000s"
+- [ ] **(Peter)** Photos not in his Drive yet: D to E arch 2000s, D to E Sufi tomb enter 2000s, D to E Sufi tomb detail 2000s, E to south moving paddy 1990s, G to K and G to M Jama Masjid khutba 1990s, K to G detail detail 2 2000s
+- [ ] **(Peter)** Bharata Mata page had no link name — using "See an image of Bharata Mata (“Mother India”)"
+- [ ] **(Peter)** M to N "Enter the family masjid" is nested only in the 2000s, so it lost its time warp to the 2020s "Enter" view (would need the 2020s nested too)
+- [ ] **(Peter)** Confirm the other 1990s photos should say "In the 1990s" (he asked only for GG to C)
+- [ ] "NO LINK!" text wasn't in the Sheet (already gone)
+
 ## Open questions for Peter
 1. Missing images listed in §3 and §5.
 2. What should Topics, Maps, History contain?

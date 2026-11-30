@@ -55,10 +55,15 @@ function buildCandidates(src) {
 
   if (spec.iiif) {
     const base = iiifBase(spec.iiif);
+    // Ask AM Quartex for a HEIGHT, not a width: its server returns phone photos taken upright
+    // (portrait, rotated by EXIF) sideways when given a width ("/full/800,/"), but upright when
+    // given a height ("/full/,533/"). Heights are 2/3 of the width so a 3:2 landscape photo
+    // comes back at the width named in the srcset.
+    const url = (w) => `${base}/full/,${Math.round((w * 2) / 3)}/0/default.jpg`;
     out.push({
       kind: "iiif",
-      src: `${base}/full/800,/0/default.jpg`,
-      srcSet: SIZES.map((w) => `${base}/full/${w},/0/default.jpg ${w}w`).join(", "),
+      src: url(800),
+      srcSet: SIZES.map((w) => `${url(w)} ${w}w`).join(", "),
     });
   }
 

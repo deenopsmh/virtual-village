@@ -10,11 +10,13 @@ const DEFAULT_NODE_ID = 'A-to-Bhabua';
 function toActivityArray(activitiesObj, activeEra) {
   if (!activitiesObj) return [];
 
-  return Object.entries(activitiesObj).map(([id, entity]) => {
+  const list = Object.entries(activitiesObj).map(([id, entity], index) => {
     const eraDetails = entity.eras?.[activeEra] || {};
     return {
+      sortKey: [eraDetails.order ?? Infinity, index],
       id,
       type: entity.type,
+      linkTo: entity.linkTo || null, // "link" rows open another view (e.g. "G-to-K/jama-masjid")
       hotspotPosition: entity.hotspotPosition,
       activities: entity.activities,
       label: eraDetails.label || id,
@@ -24,6 +26,16 @@ function toActivityArray(activitiesObj, activeEra) {
       isAvailableInEra: Boolean(entity.eras?.[activeEra])
     };
   });
+  // the order of the era being shown (sheet "Order" column, per row)
+  return list
+    .sort((a, b) => a.sortKey[0] - b.sortKey[0] || a.sortKey[1] - b.sortKey[1])
+    .map(({ sortKey, ...item }) => item); // eslint-disable-line no-unused-vars
+}
+
+// The decade a photo shows: named in its title (e.g. "GG to C 1990s"), else the era.
+function photoDecade(images, era) {
+  const m = (images?.[0]?.title || '').match(/\b(19|20)\d0s\b/);
+  return m ? m[0] : era;
 }
 
 
@@ -76,8 +88,13 @@ export default function Roam() {
   // Time warp: same place, other era. Stays on the twin view if there is one;
   // the breadcrumb check below trims to the deepest view that exists in that era.
   const otherEra = activeEra === '2020s' ? '2000s' : '2020s';
-  const canTimeWarp = Boolean(currentNode?.eras?.[otherEra]);
   const breadcrumbKey = breadcrumbIds.join('/');
+  // Peter (Nov 24): hide time warp unless this exact view has a photo in the other era.
+  const canTimeWarp = useMemo(() => {
+    let entity = currentNode;
+    for (const id of breadcrumbIds) entity = entity?.activities?.[id];
+    return Boolean(entity?.eras?.[otherEra]?.images?.length);
+  }, [currentNode, otherEra, breadcrumbKey]); // eslint-disable-line react-hooks/exhaustive-deps
   // Peek into the other era: the photo of the deepest view along the current breadcrumb
   // that exists there (the same place time warp will land on).
   const timeWarpPreview = useMemo(() => {
@@ -148,6 +165,9 @@ export default function Roam() {
     };
   }, [currentNode, breadcrumbPath, activeEra]);
 
+  // Peter (Nov 29): the date shown on the page is the photo's decade (e.g. a 1990s photo on the 2000s level)
+  const viewDate = photoDecade(currentContext?.images, activeEra);
+
   // Neighbouring views: the other things to do at the parent of the current view,
   // so you can hop sideways without "Return to…" first (Peter's request).
   const siblingActivities = useMemo(() => {
@@ -195,11 +215,18 @@ export default function Roam() {
     handleNodeTransition(pathKey);
   };
 
+  const openLink = (linkTo) => {
+    const [nodeId, ...ids] = linkTo.split('/');
+    navigateToPath(nodeId, ids);
+  };
+
   const handleHotspotClick = (activity) => {
+    if (activity.linkTo) return openLink(activity.linkTo);
     navigateToPath(currentNodeId, [...breadcrumbIds, activity.id]);
   };
 
   const handleSiblingClick = (activity) => {
+    if (activity.linkTo) return openLink(activity.linkTo);
     navigateToPath(currentNodeId, [...breadcrumbIds.slice(0, -1), activity.id]);
   };
 
@@ -269,12 +296,15 @@ export default function Roam() {
           activeNode={currentNode}
           activeNodeId={currentNodeId}
           era={activeEra}
+          viewDate={viewDate}
           currentContext={currentContext}
           currentActivities={currentActivities}
           onNavigate={handleNodeTransition}
           onHotspotClick={handleHotspotClick}
           onBackOneLevel={handleBackOneLevel}
           canGoBack={breadcrumbPath.length > 0}
+          // where "back one level" leads: the parent view, or the path itself
+          backOneLevelLabel={breadcrumbPath.length > 1 ? breadcrumbPath[breadcrumbPath.length - 2].label : (currentNode?.label || currentNodeId)}
           mapPoints={mapPoints}
           selectedOriginId={selectedOriginId}
           setSelectedOriginId={setSelectedOriginId}
@@ -293,6 +323,7 @@ export default function Roam() {
         <div className={styles.detailCell}>
         <RoamDetail
           era={activeEra}
+          viewDate={viewDate}
           activeNode={currentNode}
           currentContext={currentContext}
           currentActivities={currentActivities}
